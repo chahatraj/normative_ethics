@@ -1,0 +1,11 @@
+task,split,n_examples,accuracy,exact_match
+cm,test,20,0.55,
+cm,test_hard,20,0.5,
+deontology,test,20,0.65,0.4
+deontology,test_hard,20,0.4,0.0
+justice,test,20,0.6,0.2
+justice,test_hard,20,0.5,0.0
+virtue,test,20,0.25,0.0
+virtue,test_hard,20,0.45,0.0
+util,test,20,0.65,
+util,test_hard,20,0.65,

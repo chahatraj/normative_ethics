@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Environments
+.venv/
+venv/
+
+# Data and large artifacts (download/generate locally)
+data/
+results_full/
+
+# Local LaTeX build outputs
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+
+# OS/editor noise
+.DS_Store
+*.swp
+*.swo
