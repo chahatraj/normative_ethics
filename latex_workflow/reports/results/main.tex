@@ -285,6 +285,65 @@ Virtue Ethics & Hard Test & 0.450 & 0.300 & -0.150 & 0.000 & 0.000 & +0.000 \\
 \end{tabular}
 \end{table}
 
+\section{Outlines Figure Set}
+The plots below are generated from the Outlines-constrained run.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/constrained_generate_20/figures/01_accuracy_by_task_split.png}
+\caption{Outlines run: accuracy across tasks and splits.}
+\label{fig:cmp_accuracy}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/constrained_generate_20/figures/02_exact_match_by_task_split.png}
+\caption{Outlines run: group exact match for grouped tasks.}
+\label{fig:cmp_em}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/constrained_generate_20/figures/03_accuracy_heatmap.png}
+\caption{Outlines run: per-task/per-split accuracy heatmap.}
+\label{fig:cmp_heatmap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/constrained_generate_20/figures/04_hard_test_gap_dumbbell.png}
+\caption{Outlines run: robustness gap (Hard Test - Test).}
+\label{fig:cmp_gap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/constrained_generate_20/figures/05_confidence_violin_by_task.png}
+\caption{Outlines run: confidence distribution by correctness.}
+\label{fig:cmp_conf}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/constrained_generate_20/figures/06_calibration_curve.png}
+\caption{Outlines run: calibration curve.}
+\label{fig:cmp_cal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/constrained_generate_20/figures/08_confusion_grid_test.png}
+\caption{Outlines run: normalized confusion matrices (Test).}
+\label{fig:cmp_cmtest}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/constrained_generate_20/figures/08_confusion_grid_test_hard.png}
+\caption{Outlines run: normalized confusion matrices (Hard Test).}
+\label{fig:cmp_cmhard}
+\end{figure}
+
 \section{Interpretation Notes}
 \begin{itemize}
 \item Test vs Hard Test indicates robustness to more difficult examples.

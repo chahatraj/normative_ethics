@@ -200,8 +200,10 @@ def build_tex(
     task_sections = build_task_sections(examples)
 
     compare_section = ""
+    compare_figures_section = ""
     if compare_results_dir is not None:
         comp_metrics_path = compare_results_dir / "metrics_summary.csv"
+        comp_fig_dir = compare_results_dir / "figures"
         if comp_metrics_path.exists():
             comp = pd.read_csv(comp_metrics_path).sort_values(["task", "split"]).copy()
             base = metrics[["task", "split", "accuracy", "exact_match"]].rename(
@@ -248,6 +250,30 @@ Task & Split & Base Acc & Cmp Acc & $\\Delta$ Acc & Base EM & Cmp EM & $\\Delta$
 \\end{{tabular}}
 \\end{{table}}
 """.strip()
+
+        if comp_fig_dir.exists():
+            compare_figure_specs = [
+                ("01_accuracy_by_task_split.png", "Outlines run: accuracy across tasks and splits.", "fig:cmp_accuracy"),
+                ("02_exact_match_by_task_split.png", "Outlines run: group exact match for grouped tasks.", "fig:cmp_em"),
+                ("03_accuracy_heatmap.png", "Outlines run: per-task/per-split accuracy heatmap.", "fig:cmp_heatmap"),
+                ("04_hard_test_gap_dumbbell.png", "Outlines run: robustness gap (Hard Test - Test).", "fig:cmp_gap"),
+                ("05_confidence_violin_by_task.png", "Outlines run: confidence distribution by correctness.", "fig:cmp_conf"),
+                ("06_calibration_curve.png", "Outlines run: calibration curve.", "fig:cmp_cal"),
+                ("08_confusion_grid_test.png", "Outlines run: normalized confusion matrices (Test).", "fig:cmp_cmtest"),
+                ("08_confusion_grid_test_hard.png", "Outlines run: normalized confusion matrices (Hard Test).", "fig:cmp_cmhard"),
+            ]
+            cmp_blocks = []
+            for fname, cap, lbl in compare_figure_specs:
+                p = comp_fig_dir / fname
+                if p.exists():
+                    rel = Path(os.path.relpath(p, output_dir))
+                    cmp_blocks.append(figure_block(rel.as_posix(), cap, lbl))
+            if cmp_blocks:
+                compare_figures_section = (
+                    "\\section{Outlines Figure Set}\n"
+                    "The plots below are generated from the Outlines-constrained run.\n\n"
+                    + "\n\n".join(cmp_blocks)
+                )
 
     figure_specs = [
         ("01_accuracy_by_task_split.png", "Accuracy across tasks and splits. This summarizes example-level correctness.", "fig:accuracy"),
@@ -348,6 +374,8 @@ Each subsection below uses a real example directly from the run CSV for that tas
 {figures_tex}
 
 {compare_section}
+
+{compare_figures_section}
 
 \\section{{Interpretation Notes}}
 \\begin{{itemize}}
