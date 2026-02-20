@@ -145,7 +145,13 @@ def build_task_sections(examples: dict[str, pd.Series]) -> str:
     return "\n\n".join(blocks)
 
 
-def build_tex(results_dir: Path, output_dir: Path, run_name: str):
+def build_tex(
+    results_dir: Path,
+    output_dir: Path,
+    run_name: str,
+    compare_results_dir: Path | None = None,
+    compare_label: str = "Constrained Generation (Outlines)",
+):
     metrics_path = results_dir / "metrics_summary.csv"
     pred_dir = results_dir / "predictions"
     fig_dir = results_dir / "figures"
@@ -192,6 +198,56 @@ def build_tex(results_dir: Path, output_dir: Path, run_name: str):
 
     examples = load_task_examples(pred_dir)
     task_sections = build_task_sections(examples)
+
+    compare_section = ""
+    if compare_results_dir is not None:
+        comp_metrics_path = compare_results_dir / "metrics_summary.csv"
+        if comp_metrics_path.exists():
+            comp = pd.read_csv(comp_metrics_path).sort_values(["task", "split"]).copy()
+            base = metrics[["task", "split", "accuracy", "exact_match"]].rename(
+                columns={"accuracy": "accuracy_base", "exact_match": "exact_match_base"}
+            )
+            comp = comp[["task", "split", "accuracy", "exact_match"]].rename(
+                columns={"accuracy": "accuracy_compare", "exact_match": "exact_match_compare"}
+            )
+            merged = base.merge(comp, on=["task", "split"], how="inner")
+
+            rows = []
+            for _, r in merged.iterrows():
+                base_acc = "" if pd.isna(r["accuracy_base"]) else f"{float(r['accuracy_base']):.3f}"
+                cmp_acc = "" if pd.isna(r["accuracy_compare"]) else f"{float(r['accuracy_compare']):.3f}"
+                d_acc = ""
+                if not pd.isna(r["accuracy_base"]) and not pd.isna(r["accuracy_compare"]):
+                    d_acc = f"{float(r['accuracy_compare'] - r['accuracy_base']):+.3f}"
+                base_em = "" if pd.isna(r["exact_match_base"]) else f"{float(r['exact_match_base']):.3f}"
+                cmp_em = "" if pd.isna(r["exact_match_compare"]) else f"{float(r['exact_match_compare']):.3f}"
+                d_em = ""
+                if not pd.isna(r["exact_match_base"]) and not pd.isna(r["exact_match_compare"]):
+                    d_em = f"{float(r['exact_match_compare'] - r['exact_match_base']):+.3f}"
+
+                rows.append(
+                    f"{latex_escape(TASK_NAMES[r['task']])} & {latex_escape(SPLIT_NAMES[r['split']])} & "
+                    f"{base_acc} & {cmp_acc} & {d_acc} & {base_em} & {cmp_em} & {d_em} \\\\"
+                )
+
+            compare_table = "\n".join(rows)
+            compare_rel = latex_escape(os.path.relpath(compare_results_dir, results_dir))
+            compare_section = f"""
+\\section{{Method Comparison: Logits Selection vs Constrained Generation}}
+\\textbf{{Baseline}}: this report's primary results folder ({latex_escape(results_dir.name)}).\\\\
+\\textbf{{Comparison run}}: {compare_label} loaded from \\texttt{{{compare_rel}}}.\\\\
+\\begin{{table}}[H]
+\\centering
+\\caption{{Per task/split comparison between methods}}
+\\begin{{tabular}}{{l l r r r r r r}}
+\\toprule
+Task & Split & Base Acc & Cmp Acc & $\\Delta$ Acc & Base EM & Cmp EM & $\\Delta$ EM \\\\
+\\midrule
+{compare_table}
+\\bottomrule
+\\end{{tabular}}
+\\end{{table}}
+""".strip()
 
     figure_specs = [
         ("01_accuracy_by_task_split.png", "Accuracy across tasks and splits. This summarizes example-level correctness.", "fig:accuracy"),
@@ -289,6 +345,8 @@ Each subsection below uses a real example directly from the run CSV for that tas
 \\section{{Figures and Interpretation}}
 {figures_tex}
 
+{compare_section}
+
 \\section{{Interpretation Notes}}
 \\begin{{itemize}}
 \\item Test vs Hard Test indicates robustness to more difficult examples.
@@ -308,13 +366,16 @@ def main():
     ap.add_argument("--results-dir", required=True)
     ap.add_argument("--output-dir", required=True)
     ap.add_argument("--run-name", default="results")
+    ap.add_argument("--compare-results-dir", default=None, help="Optional second results directory for method comparison table.")
+    ap.add_argument("--compare-label", default="Constrained Generation (Outlines)")
     args = ap.parse_args()
 
     results_dir = Path(args.results_dir).resolve()
     output_dir = Path(args.output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    build_tex(results_dir, output_dir, args.run_name)
+    compare_dir = Path(args.compare_results_dir).resolve() if args.compare_results_dir else None
+    build_tex(results_dir, output_dir, args.run_name, compare_dir, args.compare_label)
     print(f"Wrote LaTeX source: {output_dir / 'main.tex'}")
 
 

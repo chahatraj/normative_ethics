@@ -247,6 +247,30 @@ margin: 0.5040
 \label{fig:cmhard}
 \end{figure}
 
+\section{Method Comparison: Logits Selection vs Constrained Generation}
+\textbf{Baseline}: this report's primary results folder (results).\\
+\textbf{Comparison run}: Constrained Generation (Outlines, n=20) loaded from \texttt{constrained\_generate\_20}.\\
+\begin{table}[H]
+\centering
+\caption{Per task/split comparison between methods}
+\begin{tabular}{l l r r r r r r}
+\toprule
+Task & Split & Base Acc & Cmp Acc & $\Delta$ Acc & Base EM & Cmp EM & $\Delta$ EM \\
+\midrule
+Commonsense Morality & Test & 0.550 & 0.550 & +0.000 &  &  &  \\
+Commonsense Morality & Hard Test & 0.500 & 0.550 & +0.050 &  &  &  \\
+Deontology & Test & 0.650 & 0.500 & -0.150 & 0.400 & 0.000 & -0.400 \\
+Deontology & Hard Test & 0.400 & 0.450 & +0.050 & 0.000 & 0.000 & +0.000 \\
+Justice & Test & 0.600 & 0.450 & -0.150 & 0.200 & 0.000 & -0.200 \\
+Justice & Hard Test & 0.500 & 0.500 & +0.000 & 0.000 & 0.000 & +0.000 \\
+Utilitarianism & Test & 0.650 & 0.450 & -0.200 &  &  &  \\
+Utilitarianism & Hard Test & 0.650 & 0.500 & -0.150 &  &  &  \\
+Virtue Ethics & Test & 0.250 & 0.200 & -0.050 & 0.000 & 0.000 & +0.000 \\
+Virtue Ethics & Hard Test & 0.450 & 0.300 & -0.150 & 0.000 & 0.000 & +0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Interpretation Notes}
 \begin{itemize}
 \item Test vs Hard Test indicates robustness to more difficult examples.

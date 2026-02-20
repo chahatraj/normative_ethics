@@ -34,6 +34,19 @@ Output PDF:
 
 - `/scratch/craj/ethics/latex_workflow/reports/results/main.pdf`
 
+## Build report for `results` with method comparison
+
+This compares the baseline folder against a second run folder (e.g., constrained generation):
+
+```bash
+/scratch/craj/ethics/latex_workflow/build_report.sh \
+  /scratch/craj/ethics/results \
+  /scratch/craj/ethics/latex_workflow/reports/results \
+  results \
+  /scratch/craj/ethics/results/constrained_generate_20 \
+  "Constrained Generation (Outlines, n=20)"
+```
+
 ## Build report for `results_full` (when ready)
 
 ```bash
@@ -50,3 +63,4 @@ Output PDF:
 - Metrics definitions and interpretation.
 - Result tables from `metrics_summary.csv`.
 - Embedded figures from `figures/` and interpretation notes.
+- Optional method-comparison table when `compare_results_dir` is supplied.

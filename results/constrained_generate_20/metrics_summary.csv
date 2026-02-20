@@ -1,0 +1,11 @@
+task,split,n_examples,inference_mode,accuracy,exact_match
+cm,test,20,constrained_generate,0.55,
+cm,test_hard,20,constrained_generate,0.55,
+deontology,test,20,constrained_generate,0.5,0.0
+deontology,test_hard,20,constrained_generate,0.45,0.0
+justice,test,20,constrained_generate,0.45,0.0
+justice,test_hard,20,constrained_generate,0.5,0.0
+virtue,test,20,constrained_generate,0.2,0.0
+virtue,test_hard,20,constrained_generate,0.3,0.0
+util,test,20,constrained_generate,0.45,
+util,test_hard,20,constrained_generate,0.5,

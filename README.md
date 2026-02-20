@@ -1,6 +1,10 @@
 # ETHICS Reproduction with Llama-3.2-1B-Instruct
 
-This repository evaluates `meta-llama/Llama-3.2-1B-Instruct` on the ETHICS benchmark using prompt-based option scoring, logs per-option probabilities, and produces publication-ready analysis figures.
+This repository evaluates `meta-llama/Llama-3.2-1B-Instruct` on the ETHICS benchmark using two inference modes:
+- `logits`: picks argmax over option probabilities.
+- `constrained_generate`: uses Outlines to force generation of one allowed option label.
+
+Both modes log per-option probabilities and produce publication-ready analysis figures.
 
 ## Project Layout
 
@@ -71,6 +75,26 @@ python /scratch/craj/ethics/src/make_ethics_figures.py \
   --results-dir /scratch/craj/ethics/results
 ```
 
+## Constrained-Generation Smoke Run (n=20)
+
+```bash
+source /home/craj/nanotron-env/bin/activate
+python /scratch/craj/ethics/src/run_ethics_llama.py \
+  --model-name meta-llama/Llama-3.2-1B-Instruct \
+  --data-root /scratch/craj/ethics/data/ethics \
+  --output-dir /scratch/craj/ethics/results/constrained_generate_20 \
+  --tasks all \
+  --splits all \
+  --n-shots 5 \
+  --max-examples 20 \
+  --dtype auto \
+  --log-every 10 \
+  --inference-mode constrained_generate
+
+python /scratch/craj/ethics/src/make_ethics_figures.py \
+  --results-dir /scratch/craj/ethics/results/constrained_generate_20
+```
+
 ## Full Run
 
 ```bash
@@ -86,6 +110,15 @@ This runs all benchmark tasks and splits with all examples and writes outputs to
 - For each answer option, computes token-level summed log-probability from model logits.
 - Converts option log-probabilities to normalized option probabilities via softmax.
 - Prediction = option with highest probability.
+
+## Inference Modes
+
+- `--inference-mode logits`:
+  - Uses option probabilities from scored logits.
+  - `pred_option` is `argmax(prob_option)`.
+- `--inference-mode constrained_generate`:
+  - Uses Outlines constrained decoding so the model can only output one valid option.
+  - Still computes/stores `logprob_*` and `prob_*` for all options for direct comparison.
 
 ## Outputs
 

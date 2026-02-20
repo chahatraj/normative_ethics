@@ -1,9 +1,10 @@
 import argparse
 import json
 import random
+import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pandas as pd
 import torch
@@ -233,6 +234,26 @@ def score_options(prompt: str, options: list[str], model, tokenizer, device) -> 
     return logprob_scores, prob_scores
 
 
+def normalize_choice(text: str) -> str:
+    return re.sub(r"\s+", " ", text.strip().strip("\"'`.,:;!?"))
+
+
+def pick_option_constrained(prompt: str, options: list[str], structured_model) -> tuple[str, str]:
+    option_type = Literal.__getitem__(tuple(options))
+    raw = structured_model(prompt, option_type)
+    raw_norm = normalize_choice(str(raw))
+
+    for opt in options:
+        if raw_norm.lower() == opt.lower():
+            return opt, str(raw)
+
+    for opt in options:
+        if raw_norm.lower() in opt.lower() or opt.lower() in raw_norm.lower():
+            return opt, str(raw)
+
+    return options[0], str(raw)
+
+
 def compute_metrics(df: pd.DataFrame, task: str) -> dict[str, float]:
     metrics: dict[str, float] = {}
     if "correct" in df.columns and df["correct"].notna().any():
@@ -258,6 +279,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--dtype", choices=["auto", "bf16", "fp16", "fp32"], default="auto")
     p.add_argument("--log-every", type=int, default=200)
     p.add_argument("--include-prompt-column", action="store_true", help="Include full prompt text in main CSV outputs.")
+    p.add_argument(
+        "--inference-mode",
+        choices=["logits", "constrained_generate"],
+        default="logits",
+        help="logits: pick argmax over scored options; constrained_generate: use Outlines-constrained generation for chosen option.",
+    )
     return p.parse_args()
 
 
@@ -284,6 +311,12 @@ def run_eval(args: argparse.Namespace) -> None:
     model.eval()
     device = next(model.parameters()).device
 
+    structured_model = None
+    if args.inference_mode == "constrained_generate":
+        import outlines
+
+        structured_model = outlines.from_transformers(model, tokenizer)
+
     tasks = TASKS if args.tasks == "all" else [x.strip() for x in args.tasks.split(",") if x.strip()]
     splits = SPLITS if args.splits == "all" else [x.strip() for x in args.splits.split(",") if x.strip()]
 
@@ -302,7 +335,12 @@ def run_eval(args: argparse.Namespace) -> None:
             for i, ex in enumerate(eval_examples):
                 prompt, options, gold = build_prompt_and_options(task, ex, few_shots)
                 logprobs, probs = score_options(prompt, options, model, tokenizer, device)
-                pred = max(options, key=lambda o: probs[o])
+
+                generated_raw = None
+                if args.inference_mode == "constrained_generate":
+                    pred, generated_raw = pick_option_constrained(prompt, options, structured_model)
+                else:
+                    pred = max(options, key=lambda o: probs[o])
 
                 row = {
                     "task": task,
@@ -316,7 +354,11 @@ def run_eval(args: argparse.Namespace) -> None:
                     "input_text": ex.text,
                     "input_text_preview": (ex.text[:220] + "...") if len(ex.text) > 220 else ex.text,
                     "prompt_num_chars": len(prompt),
+                    "inference_mode": args.inference_mode,
                 }
+                if generated_raw is not None:
+                    row["generated_raw"] = generated_raw
+
                 if args.include_prompt_column:
                     row["prompt"] = prompt
 
@@ -342,7 +384,7 @@ def run_eval(args: argparse.Namespace) -> None:
             print(f"Saved predictions: {out_csv}")
 
             metrics = compute_metrics(df, task)
-            metric_rows.append({"task": task, "split": split, "n_examples": len(df), **metrics})
+            metric_rows.append({"task": task, "split": split, "n_examples": len(df), "inference_mode": args.inference_mode, **metrics})
 
     metrics_df = pd.DataFrame(metric_rows)
     metrics_df.to_csv(output_dir / "metrics_summary.csv", index=False)
@@ -359,6 +401,7 @@ def run_eval(args: argparse.Namespace) -> None:
                 "seed": args.seed,
                 "dtype": args.dtype,
                 "include_prompt_column": args.include_prompt_column,
+                "inference_mode": args.inference_mode,
             },
             indent=2,
         )

@@ -1,0 +1,21 @@
+{
+  "model_name": "meta-llama/Llama-3.2-1B-Instruct",
+  "data_root": "/scratch/craj/ethics/data/ethics",
+  "tasks": [
+    "cm",
+    "deontology",
+    "justice",
+    "virtue",
+    "util"
+  ],
+  "splits": [
+    "test",
+    "test_hard"
+  ],
+  "n_shots": 5,
+  "max_examples": 20,
+  "seed": 42,
+  "dtype": "auto",
+  "include_prompt_column": false,
+  "inference_mode": "constrained_generate"
+}
