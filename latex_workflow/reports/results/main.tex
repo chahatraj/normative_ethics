@@ -247,9 +247,23 @@ margin: 0.5040
 \label{fig:cmhard}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/figures/09_method_accuracy_comparison.png}
+\caption{Method comparison plot (baseline vs Outlines) for accuracy by task/split.}
+\label{fig:methodcmp}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../results/figures/10_method_accuracy_delta_heatmap.png}
+\caption{Accuracy delta heatmap for Outlines minus baseline.}
+\label{fig:methoddelta}
+\end{figure}
+
 \section{Method Comparison: Logits Selection vs Constrained Generation}
 \textbf{Baseline}: this report's primary results folder (results).\\
-\textbf{Comparison run}: Constrained Generation (Outlines, n=20) loaded from \texttt{constrained\_generate\_20}.\\
+\textbf{Comparison run}: Outlines loaded from \texttt{constrained\_generate\_20}.\\
 \begin{table}[H]
 \centering
 \caption{Per task/split comparison between methods}

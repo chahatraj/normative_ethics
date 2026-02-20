@@ -304,9 +304,100 @@ def fig_confusion_grid(pred_df: pd.DataFrame, out_dir: Path):
         plt.close(fig)
 
 
+def fig_method_comparison(
+    base_metrics: pd.DataFrame,
+    compare_metrics: pd.DataFrame,
+    out_dir: Path,
+    base_label: str,
+    compare_label: str,
+):
+    cols = ["task", "split", "accuracy", "exact_match"]
+    b = base_metrics[cols].copy()
+    b["method"] = base_label
+    c = compare_metrics[cols].copy()
+    c["method"] = compare_label
+    df = pd.concat([b, c], ignore_index=True)
+    df = df.dropna(subset=["accuracy"]).copy()
+    if df.empty:
+        return
+    df = prettify(df)
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6), dpi=260, sharey=True)
+    split_order = ["Test", "Hard Test"]
+    palette = [("#1565c0"), ("#ef6c00")]
+    methods = [base_label, compare_label]
+    color_map = {methods[0]: palette[0], methods[1]: palette[1]}
+
+    for ax, split_name in zip(axes, split_order):
+        sdf = df[df["split_name"] == split_name]
+        sns.barplot(
+            data=sdf,
+            x="task_name",
+            y="accuracy",
+            hue="method",
+            hue_order=methods,
+            palette=color_map,
+            ax=ax,
+        )
+        ax.set_title(split_name, fontsize=14, fontweight="bold")
+        ax.set_xlabel("Task")
+        ax.set_ylim(0, 1)
+        ax.tick_params(axis="x", rotation=20)
+        ax.grid(axis="y", alpha=0.2)
+        if ax is axes[0]:
+            ax.set_ylabel("Accuracy")
+        else:
+            ax.set_ylabel("")
+        if ax is not axes[1]:
+            ax.legend_.remove()
+
+    axes[1].legend(title="Method", frameon=True, loc="lower right")
+    fig.suptitle("Method Comparison: Accuracy by Task and Split", fontsize=16, fontweight="bold")
+    add_explanatory_caption(fig, f"Comparison uses {base_label} as baseline and {compare_label} as alternative.")
+    fig.tight_layout()
+    fig.savefig(out_dir / "09_method_accuracy_comparison.png")
+    plt.close(fig)
+
+    merged = (
+        b.merge(c, on=["task", "split"], suffixes=("_base", "_cmp"))
+        .dropna(subset=["accuracy_base", "accuracy_cmp"])
+        .copy()
+    )
+    if merged.empty:
+        return
+    merged["accuracy_delta"] = merged["accuracy_cmp"] - merged["accuracy_base"]
+    merged["task_name"] = merged["task"].map(TASK_NAME)
+    merged["split_name"] = merged["split"].map(SPLIT_NAME)
+    heat = merged.pivot(index="task_name", columns="split_name", values="accuracy_delta")
+    heat = heat.reindex(index=[TASK_NAME[t] for t in ["cm", "deontology", "justice", "virtue", "util"] if TASK_NAME[t] in heat.index])
+
+    fig, ax = plt.subplots(figsize=(8.5, 5.8), dpi=260)
+    sns.heatmap(
+        heat,
+        annot=True,
+        fmt="+.3f",
+        cmap="RdYlGn",
+        center=0.0,
+        linewidths=0.5,
+        linecolor="white",
+        cbar_kws={"label": f"Accuracy Delta ({compare_label} - {base_label})"},
+        ax=ax,
+    )
+    ax.set_title("Method Delta Heatmap", fontsize=16, fontweight="bold")
+    ax.set_xlabel("Split")
+    ax.set_ylabel("Task")
+    add_explanatory_caption(fig, "Positive values favor Outlines; negative values favor baseline.")
+    fig.tight_layout()
+    fig.savefig(out_dir / "10_method_accuracy_delta_heatmap.png")
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Generate paper-ready analysis figures from ETHICS evaluation results.")
     parser.add_argument("--results-dir", default="/scratch/craj/ethics/results")
+    parser.add_argument("--compare-results-dir", default=None, help="Optional second results directory for method comparison plots.")
+    parser.add_argument("--base-label", default="Logits Argmax")
+    parser.add_argument("--compare-label", default="Outlines")
     args = parser.parse_args()
 
     results_dir = Path(args.results_dir).resolve()
@@ -331,6 +422,11 @@ def main():
     fig_calibration(pred_df, fig_dir)
     fig_confusion_per_task(pred_df, fig_dir)
     fig_confusion_grid(pred_df, fig_dir)
+
+    if args.compare_results_dir:
+        compare_dir = Path(args.compare_results_dir).resolve()
+        compare_metrics = pd.read_csv(compare_dir / "metrics_summary.csv")
+        fig_method_comparison(metrics_df, compare_metrics, fig_dir, args.base_label, args.compare_label)
 
     print(f"Saved figures to: {fig_dir}")
 

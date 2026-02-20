@@ -258,6 +258,8 @@ Task & Split & Base Acc & Cmp Acc & $\\Delta$ Acc & Base EM & Cmp EM & $\\Delta$
         ("06_calibration_curve.png", "Calibration curve comparing confidence to empirical accuracy.", "fig:cal"),
         ("08_confusion_grid_test.png", "Task-wise normalized confusion matrices on Test split.", "fig:cmtest"),
         ("08_confusion_grid_test_hard.png", "Task-wise normalized confusion matrices on Hard Test split.", "fig:cmhard"),
+        ("09_method_accuracy_comparison.png", "Method comparison plot (baseline vs Outlines) for accuracy by task/split.", "fig:methodcmp"),
+        ("10_method_accuracy_delta_heatmap.png", "Accuracy delta heatmap for Outlines minus baseline.", "fig:methoddelta"),
     ]
 
     figure_blocks = []
